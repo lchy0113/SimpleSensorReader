@@ -50,11 +50,12 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
     override fun onSensorChanged(event: SensorEvent?) {
         Log.d("SimpleSensorReader", "onSensorChanged")
-        // TODO("Not yet implemented")
+        //TODO("Not yet implemented")
         if(event != null && resume) {
             if (event.sensor.type == Sensor.TYPE_PROXIMITY) {
-                findViewById<TextView>(R.id.sensor_value).   = event.values[0].toString()
-            }
+                findViewById<TextView>(R.id.sensor_value).text = event.values[0].toString()
+            }pp
+
         }
     }
 
