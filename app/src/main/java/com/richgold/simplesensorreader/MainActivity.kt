@@ -54,8 +54,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         if(event != null && resume) {
             if (event.sensor.type == Sensor.TYPE_PROXIMITY) {
                 findViewById<TextView>(R.id.sensor_value).text = event.values[0].toString()
-            }pp
-
+            }
         }
     }
 
