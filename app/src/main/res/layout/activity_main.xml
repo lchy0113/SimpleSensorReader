@@ -14,20 +14,7 @@
             android:layout_height="wrap_content"
             android:text="[TEST]"
             android:id="@+id/sensor_value"
-            android:textSize="28sp"/>
+            android:textSize="170sp"/>
 
-        <Button
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="[start]"
-            android:onClick="resumeReading"
-            android:textSize="28sp"/>
-
-        <Button
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="stop"
-            android:onClick="pauseReading"
-            android:textSize="28sp"/>
     </LinearLayout>
 </LinearLayout>

@@ -1,5 +1,6 @@
 package com.richgold.simplesensorreader
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -7,14 +8,8 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
 import android.util.Log
-import android.view.View
 import android.widget.TextView
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,56 +17,65 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.richgold.simplesensorreader.ui.theme.SimpleSensorReaderTheme
 
 class MainActivity : ComponentActivity(), SensorEventListener {
-    private lateinit var mSensorManager : SensorManager
-    private var mProximity : Sensor ?= null
-    private var resume = false;
+    private lateinit var mSensorManager: SensorManager
+    private var mProximity: Sensor? = null
+    private lateinit var sensorStatus: TextView
+    private var TAG = "SimpleSensorReader MainActivity"
 
+    @SuppressLint("InvalidWakeLockTag")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("SimpleSensorReader", "onCreate")
+        Log.d(TAG, "onCreate")
 
         setContentView(R.layout.activity_main)
+        sensorStatus = findViewById(R.id.sensor_value)
         mSensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         mProximity = mSensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
-
+        if (mProximity == null) {
+            sensorStatus.text = "Proximity sensor not available"
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        Log.d("SimpleSensorReader", "onResume")
-        mSensorManager.registerListener(this, mProximity, SensorManager.SENSOR_DELAY_NORMAL)
+        Log.d(TAG, "onResume")
+        mProximity?.also { sensor ->
+            mSensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_FASTEST)
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        Log.d("SimpleSensorReader", "onPause")
+        Log.d(TAG, "onPause")
+        mSensorManager.unregisterListener(this)
+        Log.d(TAG, "unregisterListener")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // unregister sensor listener
+        Log.d(TAG, "onDestroy")
+        Log.d(TAG, "unregisterListener")
         mSensorManager.unregisterListener(this)
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
-        Log.d("SimpleSensorReader", "onSensorChanged")
-        //TODO("Not yet implemented")
-        if(event != null && resume) {
-            if (event.sensor.type == Sensor.TYPE_PROXIMITY) {
-                findViewById<TextView>(R.id.sensor_value).text = event.values[0].toString()
-            }
+        if (event?.sensor?.type == Sensor.TYPE_PROXIMITY) {
+            val distance = event.values[0]          // Float (예: 96.0)
+            val raw = distance.toInt()              // Int   (예: 96)
+            val hex = String.format("0x%02X", raw)  // Hex   (예: 0x60)
+
+            sensorStatus.text = "Proximity : $hex"
+            Log.d(TAG, "Proximity distance=$distance raw=$raw hex=$hex")
         }
     }
 
+
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        Log.d("SimpleSensorReader", "onAccuracyChanged")
+        Log.d(TAG, "onAccuracyChanged")
         // TODO("Not yet implemented")
+        // Called when sensor accuracy changed.
         return
-    }
-
-    fun resumeReading(view: View) {
-        Log.d("SimpleSensorReader", "resumeReading")
-        this.resume = true
-    }
-
-    fun pauseReading(view: View) {
-        Log.d("SimpleSensorReader", "pauseReading")
-        this.resume = false
     }
 }
 
